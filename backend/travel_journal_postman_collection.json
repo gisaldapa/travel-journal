@@ -1,0 +1,949 @@
+{
+  "info": {
+    "name": "Travel Journal REST API",
+    "description": "Koleksi Postman v2.1 untuk menguji seluruh endpoint Travel Journal Backend API, termasuk skenario Negative Tests untuk validasi keamanan dan isolasi kepemilikan data antar pengguna.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token_user_a",
+      "value": ""
+    },
+    {
+      "key": "token_user_b",
+      "value": ""
+    },
+    {
+      "key": "trip_id_a",
+      "value": ""
+    },
+    {
+      "key": "journal_id_a",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register User A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Andi Pratama\",\n  \"email\": \"andi@example.com\",\n  \"password\": \"rahasia123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login User A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login User A berhasil (200)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "  pm.collectionVariables.set('token_user_a', res.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"andi@example.com\",\n  \"password\": \"rahasia123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Current User Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register User B (Untuk Uji Isolasi Akun)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login User B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login User B berhasil (200)', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.token) {",
+                  "  pm.collectionVariables.set('token_user_b', res.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"rahasia456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Trips",
+      "item": [
+        {
+          "name": "Create Trip (User A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trip berhasil dibuat (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('trip_id_a', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_name\": \"Liburan Akhir Tahun Bali\",\n  \"destination\": \"Bali, Indonesia\",\n  \"start_date\": \"2026-12-20\",\n  \"end_date\": \"2026-12-27\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Trips (User A)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/trips",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Trip (User A)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_name\": \"Eksplorasi Bali & Nusa Penida\",\n  \"destination\": \"Bali, Indonesia\",\n  \"start_date\": \"2026-12-20\",\n  \"end_date\": \"2026-12-29\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips/{{trip_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{trip_id_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Trip (User A)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/trips/{{trip_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trips",
+                "{{trip_id_a}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Journals",
+      "item": [
+        {
+          "name": "Create Journal (User A)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Jurnal berhasil dibuat (201)', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.id) {",
+                  "  pm.collectionVariables.set('journal_id_a', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{trip_id_a}}\",\n  \"title\": \"Matahari Terbenam di Pura Tanah Lot\",\n  \"story\": \"Pemandangan senja sangat memukau dengan deburan ombak pantai selatan Bali.\",\n  \"visit_date\": \"2026-12-21\",\n  \"location_name\": \"Tanah Lot, Tabanan, Bali\",\n  \"latitude\": -8.62121300,\n  \"longitude\": 115.08680700\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/journals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get All Journals (User A)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Journals (?search=)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals?search=Tanah Lot",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Tanah Lot"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Filter Journals by Trip (?trip_id=)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals?trip_id={{trip_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals"
+              ],
+              "query": [
+                {
+                  "key": "trip_id",
+                  "value": "{{trip_id_a}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Journal Detail (User A)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Journal (User A)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{trip_id_a}}\",\n  \"title\": \"Senja Indah di Pura Tanah Lot\",\n  \"story\": \"Suasana sore sangat hangat dan cocok untuk memotret siluet pura.\",\n  \"visit_date\": \"2026-12-21\",\n  \"location_name\": \"Pura Tanah Lot, Bali\",\n  \"latitude\": -8.62121300,\n  \"longitude\": 115.08680700\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Journal Photo (User A)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}/photo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}",
+                "photo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Journal Photo (User A)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}/photo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}",
+                "photo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Journal (User A)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Negative Tests",
+      "item": [
+        {
+          "name": "Login Gagal (Password Salah -> 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 401 Unauthorized', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"andi@example.com\",\n  \"password\": \"password_salah\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Akses /api/auth/me Tanpa Token (-> 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 401 Unauthorized tanpa token', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Email Duplikat (-> 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 409 Conflict', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Andi Duplikat\",\n  \"email\": \"andi@example.com\",\n  \"password\": \"rahasia123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat Trip dengan end_date < start_date (-> 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 400 Bad Request', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_a}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_name\": \"Trip Tanggal Terbalik\",\n  \"destination\": \"Yogyakarta\",\n  \"start_date\": \"2026-12-25\",\n  \"end_date\": \"2026-12-20\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "trips"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Akses Detail Jurnal Milik Akun Lain (User B -> Jurnal User A -> 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_b}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah Jurnal Milik Akun Lain (User B -> Jurnal User A -> 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_b}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Percobaan Ubah Jurnal Orang Lain\",\n  \"story\": \"Seharusnya ditolak oleh server.\",\n  \"visit_date\": \"2026-12-21\",\n  \"location_name\": \"Bali\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus Jurnal Milik Akun Lain (User B -> Jurnal User A -> 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_b}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat Jurnal dengan trip_id Milik Akun Lain (User B -> Trip User A -> 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_b}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{trip_id_a}}\",\n  \"title\": \"Jurnal Ilegal dengan Trip Orang Lain\",\n  \"story\": \"Seharusnya ditolak karena trip_id bukan milik User B.\",\n  \"visit_date\": \"2026-12-22\",\n  \"location_name\": \"Ubud, Bali\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/journals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Akses Foto Jurnal Milik Akun Lain (User B -> Foto User A -> 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Harus mengembalikan 403 Forbidden', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_user_b}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/journals/{{journal_id_a}}/photo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "journals",
+                "{{journal_id_a}}",
+                "photo"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

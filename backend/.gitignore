@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Abaikan semua file hasil upload kecuali .gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# Log dan file sistem
+*.log
+.DS_Store
+Thumbs.db
